@@ -11,3 +11,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .env
+
+# More files that hold or show AAA prices
+research/data/*.csv
+design/
+assets/demo.gif
+assets/demo.json
+assets/history*.svg
+assets/price-cycle.png
+results/summary.json

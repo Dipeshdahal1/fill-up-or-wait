@@ -54,7 +54,7 @@ From the 521 pairs of back-to-back days:
 
 ## Where the project stands (2026-12-23)
 A first version of all eight milestones was built by Claude in one go, before we
-walked through it together. Nothing is committed or published yet. Next, take me
+walked through it together. It is committed locally but not published. Next, take me
 through it one milestone at a time, explain the math, and ask me a check question.
 
 Main result: the model does not beat the weekday baseline (Brier 0.1255 vs 0.1248),
