@@ -12,6 +12,7 @@
 </head>
 <body>
   <main class="app">
+    <div class="drift" aria-hidden="true"><i></i><i></i><i></i></div>
     <nav role="tablist" aria-label="Screens" id="tabs">
       <button role="tab" aria-label="Today" aria-controls="today" aria-selected="true"><span></span></button>
       <button role="tab" aria-label="Calendar" aria-controls="calendar" aria-selected="false" tabindex="-1"><span></span></button>
@@ -42,10 +43,6 @@
 
         <section id="calendar" role="tabpanel" aria-label="Calendar" inert>
           <div>
-            <h2>Next 7 days</h2>
-            <div class="week" id="week"></div>
-          </div>
-          <div>
             <div class="month-bar">
               <button id="earlier" aria-label="Earlier month">&lsaquo;</button>
               <h2 id="month" aria-live="polite"></h2>
@@ -53,19 +50,29 @@
             </div>
             <div class="month names" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
             <div class="month" id="cells"></div>
-            <p class="key"><i class="risk"></i>Jump risk <i class="calm"></i>Calm <span>Brighter = pricier</span></p>
+            <p class="key"><i class="jump"></i>Jump <i class="average"></i>Average <i class="unknown"></i>Unknown</p>
           </div>
-          <div class="card" id="day-card" aria-live="polite"></div>
+          <p class="day" id="day" aria-live="polite"></p>
           <div class="game" id="game"></div>
         </section>
 
         <section id="how" role="tabpanel" aria-label="How it works" inert>
-          <div class="step risk"><h2>Prices jump fast</h2>
-            <p>When the city average jumps, it usually rises 5 to 22¢ in a single day.</p></div>
-          <div class="step calm"><h2>Then they slide slowly</h2>
-            <p>They fall a couple of cents a day, often for about two weeks, until the next jump.</p></div>
-          <div class="step go"><h2>The model watches the pattern</h2>
-            <p>It learned the cycle from 43 Midwest cities. At <span id="cutoff">11%</span> or more, a jump would cost you more than waiting saves, so it says fill up.</p></div>
+          <button class="ride" id="ride" aria-label="Make the gas drop hop">
+            <svg viewBox="0 0 354 150" aria-hidden="true">
+              <g fill="none" stroke-width="6" stroke-linejoin="bevel">
+                <path class="calm" stroke="currentColor" d="M0 138H34"/>
+                <path class="risk" stroke="currentColor" d="M34 138L84 52"/>
+                <path class="go" stroke="currentColor" d="M84 52L140 70L196 90L252 112L308 130L354 138"/>
+              </g>
+              <g class="rider"><g id="hopper"></g></g>
+            </svg>
+          </button>
+          <div class="step"><h2 class="risk">Up like a rocket.</h2>
+            <p>You go to bed, gas is cheap. You wake up, it's 5 to 22¢ more. Rude.</p></div>
+          <div class="step"><h2 class="go">Down like a feather.</h2>
+            <p>Then it floats back down, a couple of cents a day, in no hurry at all.</p></div>
+          <div class="step"><h2>We listen for the countdown.</h2>
+            <p>43 Midwest cities taught our model what comes before a launch. When it hears one, it tells you to fill up.</p></div>
           <div class="colors" id="colors" role="group" aria-label="Color">
             <p class="soft">Color</p>
             <button data-theme="orange" aria-label="Orange"></button>
@@ -74,7 +81,7 @@
             <button data-theme="yellow" aria-label="Yellow"></button>
           </div>
           <div class="fine">
-            <p>A forecast, not a promise. In testing it beat simply knowing the weekday. The price ranges held the real price about 7 times in 10.</p>
+            <p>A forecast, not a promise. It says fill up at a <span id="cutoff">11%</span> chance or more, because one jump costs more than a day of waiting saves.</p>
             <p>AAA city average, collected by <a href="https://github.com/lykmapipo/US-Gas-Prices">lykmapipo/US-Gas-Prices</a>. Not affiliated with AAA.</p>
           </div>
         </section>

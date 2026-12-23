@@ -1,7 +1,7 @@
 # Fill up or wait?
 
 <p align="center">
-  <img src="assets/demo.gif" alt="The app: today's call, the 7-day forecast and calendar, and how it works" width="320">
+  <img src="assets/demo.gif" alt="The app: today's call, the calendar and guessing game, and how it works" width="320">
 </p>
 
 <h3 align="center">Columbus gas prices, predicted a day ahead.</h3>

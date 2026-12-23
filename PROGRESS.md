@@ -17,7 +17,7 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
 - 7-day forecast (`src/outlook.py`): jump chances beat the weekday rate on average at every step from 1
   to 7 days, clearly at 1, 3, 5 and 6. Price ranges aim for 80% and hold 71% to 74%, after a fix for
   ranges that were too narrow (scores in `results/outlook.json`).
-- The real app: Today, Calendar (7 days, months, Beat the model game) and How it works (color choice).
+- The real app: Today, Calendar (months, Beat the model game) and How it works (color choice).
   Checked by an automated run at four screen sizes. `run_demo.bat` opens it.
 
 ## Next
@@ -42,10 +42,14 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
 - All work is saved in this folder, and Dipesh approves every commit.
 - The demo is plain HTML, CSS and JavaScript, not Streamlit.
 - Demo design: dark and angular, with three tabs marked by thin lines at the top. Today shows only
-  the price, dial, call and day card. Calendar holds the 7 days and the month. The third is How it works.
+  the price, dial, call and day card. Calendar holds the month and the game. The third is How it works.
 - Colors: orange (the default) is the risk of a jump, green is FILL UP, blue is calm or WAIT. People can
   change orange to pink, violet or yellow at the bottom of the third tab.
 - The three lines at the top have no words under them.
+- Calendar: solid red (jump), green (average) or grey (unknown) only, with no percentages and no 7-day
+  strip. Coming days turn red at a 50%+ chance and stay grey below that.
+- Personality: a gas drop rides the price line and hops when tapped. Movement is slow and small, and
+  stops for people whose device asks for less motion.
 - Beat the model: a daily yes or no guess on the Calendar tab. Scores stay in the browser.
 - Keep people coming back with a satisfying, useful app, not fake urgency.
 - Describe results positively and accurately. Small savings are the point of the app.

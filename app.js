@@ -43,7 +43,7 @@ function drawDial(chance, tone) {
   $("dial-picture").innerHTML = `
     <g fill="none" stroke-width="20"><path d="M${sides}" stroke="#232932"/>
     <path class="${tone}" d="M${sides}" stroke="currentColor" pathLength="100" stroke-dasharray="${chance * 100} 200"/></g>
-    <path d="M${at(chance, 128)}L${at(chance, 162)}" stroke="#F2F4F7" stroke-width="4"/>`;
+    <path class="needle" d="M${at(chance, 128)}L${at(chance, 162)}" stroke="#F2F4F7" stroke-width="4"/>`;
   $("chance").textContent = percent(chance);
 }
 
@@ -85,71 +85,50 @@ function showToday() {
   sweepDial();
 }
 
-// --- Calendar ---
 function showCard(card, day) {
-  const f = week[day], price = data.prices[day];
-  let label = format(day, { month: "long", day: "numeric", year: "numeric" });
-  let head = "No data", body = "AAA has no figure for this day.", tone = "plain";
-  if (f) {
-    tone = risky(f.chance) ? "go" : "calm";
-    label = `${weekday(day)}, ${shortDate(day)} · forecast`;
-    head = `${risky(f.chance) ? "Fill up before" : "Calm day"} · ${percent(f.chance)}`;
-    body = `Chance of a 5¢+ jump. Likely ${dollars(f.low)} to ${dollars(f.high)}.`;
-  } else if (price) {
-    head = dollars(price);
-    const cents = (price - data.prices[addDays(day, -1)]) * 100;
-    body = jumped(day) ? `A jump: up ${cents.toFixed(1)}¢ in one day.` : "City average for regular gas.";
-  } else if (day > data.as_of) {
-    head = "Too far out";
-    body = "The forecast covers the next 7 days.";
-  }
-  card.className = `card ${tone}`;
-  card.innerHTML = `<p class="label">${label}</p><p class="head">${head}</p><p class="body">${body}</p>`;
+  const f = week[day], fill = risky(f.chance);
+  card.className = `card ${fill ? "go" : "calm"}`;
+  card.innerHTML = `<p class="label">${weekday(day)}, ${shortDate(day)} · forecast</p>
+    <p class="head">${fill ? "Fill up before" : "Calm day"} · ${percent(f.chance)}</p>
+    <p class="body">Chance of a 5¢+ jump. Likely ${dollars(f.low)} to ${dollars(f.high)}.</p>`;
 }
 
-function showWeek() {
-  $("week").innerHTML = data.week.map(({ date, chance }) => `
-    <button data-day="${date}" class="${risky(chance) ? "risk" : "calm"}" aria-pressed="${date === selected}"
-      aria-label="${weekday(date)}, ${percent(chance)} chance of a jump">
-      <span class="name">${date === NOW ? "Today" : format(date, { weekday: "short" })}</span>
-      <span class="odds">${percent(chance)}</span></button>`).join("");
+// --- Calendar: every day is red, green or grey, with one or two words ---
+function describe(day) {
+  const price = data.prices[day], f = week[day];
+  if (price && jumped(day) === null) return ["unknown", dollars(price)]; // the day before is missing
+  if (price) return jumped(day) ? ["jump", `${dollars(price)} · Jump`] : ["average", `${dollars(price)} · Average`];
+  if (f && f.chance >= 0.5) return ["jump", "Jump likely"];
+  return ["unknown", day > data.as_of ? "Too early to call" : "No price that day"];
 }
 
 function showMonth() {
   const first = `${month}-01`;
   const length = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate();
-  const days = Array.from({ length }, (_, i) => addDays(first, i));
-  const known = days.map((day) => data.prices[day]).filter(Boolean);
-  const low = Math.min(...known), spread = Math.max(...known) - low || 1;
   $("month").textContent = format(first, { month: "long", year: "numeric" });
-  $("cells").innerHTML = days.map((day, i) => {
-    const price = data.prices[day], f = week[day];
-    const heat = price ? (price - low) / spread : 0;
-    const look = price ? `background:color-mix(in srgb, var(--heat) ${Math.round(heat * 100)}%, #28303C);` : "";
-    const start = i ? "" : `grid-column:${toDate(first).getDay() + 1};`;
-    const kind = price ? "past" : f ? `forecast ${risky(f.chance) ? "risk" : "calm"}` : "";
-    const small = price ? price.toFixed(2) : f ? percent(f.chance) : "";
-    return `<button data-day="${day}" class="${kind}" style="${start}${look}" aria-pressed="${day === selected}"
-      aria-label="${shortDate(day)}, ${small || "no figure"}"><b>${i + 1}</b>${small && `<small>${small}</small>`}</button>`;
+  $("cells").innerHTML = Array.from({ length }, (_, i) => {
+    const day = addDays(first, i), [kind, words] = describe(day);
+    return `<button data-day="${day}" class="${kind}" aria-label="${shortDate(day)}, ${words}"
+      style="--i:${i};${i ? "" : `grid-column:${toDate(first).getDay() + 1}`}">${i + 1}</button>`;
   }).join("");
   $("earlier").disabled = month <= Object.keys(data.prices)[0].slice(0, 7);
   $("later").disabled = month >= data.week.at(-1).date.slice(0, 7);
+  showDay();
 }
 
-function showCalendar() {
-  showWeek();
-  showMonth();
-  showCard($("day-card"), selected);
+function showDay() {
+  const [kind, words] = describe(selected);
+  const name = selected === NOW ? "Today" : format(selected, { weekday: "short", month: "short", day: "numeric" });
+  $("day").className = `day ${kind}`;
+  $("day").innerHTML = `<span>${name}</span><b>${words}</b>`;
+  for (const cell of $("cells").children) cell.setAttribute("aria-pressed", cell.dataset.day === selected);
 }
 
 function pickDay(event) {
   const day = event.target.closest("[data-day]")?.dataset.day;
   if (!day) return;
-  const box = event.currentTarget;
   selected = day;
-  month = day.slice(0, 7);
-  showCalendar();
-  box.querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true });
+  showDay();
 }
 
 function moveMonth(step) {
@@ -157,6 +136,18 @@ function moveMonth(step) {
   d.setMonth(d.getMonth() + step);
   month = toDay(d).slice(0, 7);
   showMonth();
+}
+
+// --- The gas drop: rides the price line, and hops when tapped ---
+const DROP = `<path class="body" d="M0 -40L15 -18L11 -3L-11 -3L-15 -18Z"/>
+  <g class="eyes"><rect x="-7" y="-20" width="4" height="7"/><rect x="3" y="-20" width="4" height="7"/></g>
+  <path class="smile" d="M-4 -9L0 -7L4 -9"/>`;
+
+function hop(element, height = 26) {
+  if (calmMotion.matches) return;
+  element.animate([{ transform: "none" }, { transform: "scale(1.15, .8)", offset: 0.15 },
+    { transform: `translateY(${-height}px) scale(.92, 1.1)`, offset: 0.45 },
+    { transform: "scale(1.12, .85)", offset: 0.8 }, { transform: "none" }], { duration: 650, easing: "ease-out" });
 }
 
 // --- Guesses and the color choice stay in this browser ---
@@ -181,7 +172,8 @@ function showGame() {
     right("you") ? (right("model") ? "You both got it." : "You beat the model!") : right("model") ? "The model got this one." : "You both missed."}` : "";
   const word = (yes) => (yes ? "Yes" : "No");
   $("game").innerHTML = `
-    <div class="top"><h2>Beat the model</h2><span class="score">You ${score("you")} · Model ${score("model")}</span></div>
+    <div class="top"><svg class="pal" viewBox="-18 -44 36 44" aria-hidden="true"><g>${DROP}</g></svg>
+      <h2>Beat the model</h2><span class="score">You ${score("you")} · Model ${score("model")}</span></div>
     ${last ? `<p class="result">${lastLine}</p>` : ""}
     <p>${mine ? `You said ${word(mine.you)}, the model says ${word(mine.model)}. Come back when the next price is in.`
       : date < NOW ? "Update the prices to play the next round." : `Will gas jump 5¢ or more ${when}?`}</p>
@@ -197,6 +189,7 @@ function guess(event) {
   remember("guesses", guesses);
   showGame();
   $("game").querySelector(`[data-guess="${answer}"]`).focus({ preventScroll: true });
+  hop($("game").querySelector(".pal"), 14);
 }
 
 // --- Tabs: tap a line, swipe, or use the arrow keys ---
@@ -229,7 +222,8 @@ addEventListener("pointerup", (event) => {
   if (Math.abs(across) > 50 && Math.abs(across) > 2 * Math.abs(down)) openTab(tab + (across < 0 ? 1 : -1));
 });
 
-$("week").addEventListener("click", pickDay);
+$("hopper").innerHTML = DROP;
+$("ride").addEventListener("click", () => hop($("hopper")));
 $("cells").addEventListener("click", pickDay);
 $("earlier").addEventListener("click", () => moveMonth(-1));
 $("later").addEventListener("click", () => moveMonth(1));
@@ -248,7 +242,7 @@ async function start() {
   selected = data.week[0].date;
   month = selected.slice(0, 7);
   showToday();
-  showCalendar();
+  showMonth();
   showGame();
 }
 start().catch((error) => {

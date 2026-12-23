@@ -40,12 +40,14 @@ def main():
         times[-1] = 2200
         page.evaluate("openTab(1)")
         shoot(1200)
-        page.click("#week button:nth-child(4)")
+        page.click("#cells .average")
         shoot(1500)
         page.click("[data-guess=true]")
         shoot(1500)
         page.evaluate("openTab(2)")
-        shoot(2500)
+        for _ in range(30):  # the drop riding the price line
+            page.wait_for_timeout(60)
+            shoot(150)
     server.shutdown()
     frames[0].save(ROOT / "assets" / "demo.gif", save_all=True, append_images=frames[1:],
                    duration=times, loop=0)
