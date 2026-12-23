@@ -16,12 +16,13 @@ from pathlib import Path
 SOURCE = "https://github.com/lykmapipo/US-Gas-Prices.git"
 FOLDER = "data/metro-daily-averages"
 DATA = Path(__file__).resolve().parents[1] / "data"
+NO_WINDOW = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}  # for the evening update
 MIDWEST = {"OH", "IN", "KY", "MI", "IL", "WI", "MO", "MN", "IA", "PA", "WV"}
 
 
 def git(repo, *args, **kwargs):
     return subprocess.run(
-        ["git", "-C", repo, *args], check=True, capture_output=True, **kwargs
+        ["git", "-C", repo, *args], check=True, capture_output=True, **NO_WINDOW, **kwargs
     ).stdout
 
 
@@ -56,7 +57,8 @@ def save(name, header, rows):
 def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as repo:
         print("Downloading the price history...")
-        subprocess.run(["git", "clone", "--quiet", "--no-checkout", SOURCE, repo], check=True)
+        subprocess.run(["git", "clone", "--quiet", "--no-checkout", SOURCE, repo],
+                       check=True, **NO_WINDOW)
         blobs = latest_versions(repo)
         request = "".join(f"{blob}\n" for blob in blobs.values()).encode()
         output = git(repo, "cat-file", "--batch", input=request)

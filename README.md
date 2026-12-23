@@ -76,7 +76,7 @@ python -m pytest -q
 python -m http.server            # the app, at http://localhost:8000
 ```
 
-On Windows, double-click `run_demo.bat` to do the setup, run the tests and open the app.
+On Windows, double-click `run_demo.bat` to do the setup, run the tests and open the app. Then double-click `auto_update_on.bat` once, and the forecast refreshes itself every evening.
 
 **Built with** Python, pandas, scikit-learn, Matplotlib, pytest, HTML, CSS and JavaScript.
 

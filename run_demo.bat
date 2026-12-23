@@ -17,7 +17,11 @@ echo --- Tests ---
 .venv\Scripts\python.exe -m pytest -q || goto failed
 echo.
 echo --- Forecast ---
-.venv\Scripts\python.exe -m src.predict --offline || goto failed
+.venv\Scripts\python.exe -m src.predict
+if errorlevel 1 (
+  echo Could not get new prices, so using the saved ones.
+  .venv\Scripts\python.exe -m src.predict --offline || goto failed
+)
 start "Demo server - close this window to stop" /min .venv\Scripts\python.exe -m http.server 8765 --bind 127.0.0.1
 timeout /t 2 /nobreak >nul
 start "" http://127.0.0.1:8765

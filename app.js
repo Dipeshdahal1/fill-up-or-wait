@@ -234,10 +234,23 @@ $("colors").addEventListener("click", (event) => {
 });
 setTheme(recall("theme", "orange"));
 
-async function start() {
+async function load() {
   const response = await fetch("assets/app.json", { cache: "no-store" });
   if (!response.ok) throw new Error(`assets/app.json: ${response.status}`);
-  data = await response.json();
+  return response.json();
+}
+
+// An open app picks up the evening update, or a new day, by itself.
+async function refresh() {
+  if (document.hidden || !data) return;
+  const fresh = await load().catch(() => data);
+  if (fresh.as_of !== data.as_of || toDay(new Date()) !== NOW) location.reload();
+}
+document.addEventListener("visibilitychange", refresh);
+setInterval(refresh, 10 * 60 * 1000);
+
+async function start() {
+  data = await load();
   week = Object.fromEntries(data.week.map((day) => [day.date, day]));
   selected = data.week[0].date;
   month = selected.slice(0, 7);

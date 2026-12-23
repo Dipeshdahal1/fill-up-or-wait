@@ -19,12 +19,15 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
   ranges that were too narrow (scores in `results/outlook.json`).
 - The real app: Today, Calendar (months, Beat the model game) and How it works (color choice).
   Checked by an automated run at four screen sizes. `run_demo.bat` opens it.
+- Automatic updates: `auto_update_on.bat` adds a Windows task that runs at 8:17 PM and 10:47 PM and
+  catches up if the PC was off. AAA's prices usually arrive around 7 PM. Not yet confirmed on Windows.
+- Permission email to AAA is written, not sent. It goes to PublicAffairs@national.aaa.com.
 
 ## Next
 1. Dipesh play tests the app and lists what to change.
 2. Fresh review, then walk through the milestones together, starting with Setup.
 3. Make the advice save more: try Sunday fill-ups plus jump warnings, chosen on data before 2025-09-10.
-4. Update the forecast automatically each evening, once the app is online.
+4. When the web version goes online, move the evening update to a cloud job so it runs with the PC off.
 5. Check AAA's terms before making the GitHub repository or the app public.
 
 ## Walkthrough
