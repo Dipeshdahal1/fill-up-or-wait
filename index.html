@@ -2,57 +2,86 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fill up or wait? Columbus gas prices</title>
-  <meta name="description" content="Should you fill up now or wait? An estimate for Columbus, Ohio, from the pattern in the city's average gas price.">
-  <meta name="theme-color" content="#0E1F45">
+  <meta name="description" content="Should you fill up now or wait? A daily gas price forecast for Columbus, Ohio.">
+  <meta name="theme-color" content="#0B0D10">
   <link rel="icon" href="assets/logo.svg">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header>
-    <img src="assets/logo.svg" alt="" width="44" height="44">
-    <p>Regular gas in Columbus, Ohio</p>
-  </header>
+  <main class="app">
+    <nav role="tablist" aria-label="Screens" id="tabs">
+      <button role="tab" aria-label="Today" aria-controls="today" aria-selected="true"><span></span></button>
+      <button role="tab" aria-label="Calendar" aria-controls="calendar" aria-selected="false" tabindex="-1"><span></span></button>
+      <button role="tab" aria-label="How it works" aria-controls="how" aria-selected="false" tabindex="-1"><span></span></button>
+    </nav>
 
-  <main>
-    <div class="tip">
-      <p class="big">Gas prices, <span>predicted</span>.</p>
-      <p>Our model calls the next day: fill up or wait.</p>
+    <div class="screens" id="screens">
+      <div class="track" id="track">
+
+        <section id="today" role="tabpanel" aria-label="Today">
+          <div class="center">
+            <h1>Columbus</h1>
+            <p class="soft" id="latest">Loading the forecast</p>
+            <p class="price" id="price"></p>
+            <p id="change"></p>
+          </div>
+          <div class="dial" id="dial">
+            <svg viewBox="0 0 354 178" role="img" id="dial-picture"></svg>
+            <p class="chance" id="chance"></p>
+            <p class="soft" id="when"></p>
+          </div>
+          <div class="center">
+            <p class="call" id="call"></p>
+            <p class="why" id="why"></p>
+          </div>
+          <div class="card" id="today-card"></div>
+        </section>
+
+        <section id="calendar" role="tabpanel" aria-label="Calendar" inert>
+          <div>
+            <h2>Next 7 days</h2>
+            <div class="week" id="week"></div>
+          </div>
+          <div>
+            <div class="month-bar">
+              <button id="earlier" aria-label="Earlier month">&lsaquo;</button>
+              <h2 id="month" aria-live="polite"></h2>
+              <button id="later" aria-label="Later month">&rsaquo;</button>
+            </div>
+            <div class="month names" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+            <div class="month" id="cells"></div>
+            <p class="key"><i class="risk"></i>Jump risk <i class="calm"></i>Calm <span>Brighter = pricier</span></p>
+          </div>
+          <div class="card" id="day-card" aria-live="polite"></div>
+          <div class="game" id="game"></div>
+        </section>
+
+        <section id="how" role="tabpanel" aria-label="How it works" inert>
+          <div class="step risk"><h2>Prices jump fast</h2>
+            <p>When the city average jumps, it usually rises 5 to 22¢ in a single day.</p></div>
+          <div class="step calm"><h2>Then they slide slowly</h2>
+            <p>They fall a couple of cents a day, often for about two weeks, until the next jump.</p></div>
+          <div class="step go"><h2>The model watches the pattern</h2>
+            <p>It learned the cycle from 43 Midwest cities. At <span id="cutoff">11%</span> or more, a jump would cost you more than waiting saves, so it says fill up.</p></div>
+          <div class="colors" id="colors" role="group" aria-label="Color">
+            <p class="soft">Color</p>
+            <button data-theme="orange" aria-label="Orange"></button>
+            <button data-theme="pink" aria-label="Pink"></button>
+            <button data-theme="violet" aria-label="Violet"></button>
+            <button data-theme="yellow" aria-label="Yellow"></button>
+          </div>
+          <div class="fine">
+            <p>A forecast, not a promise. In testing it beat simply knowing the weekday. The price ranges held the real price about 7 times in 10.</p>
+            <p>AAA city average, collected by <a href="https://github.com/lykmapipo/US-Gas-Prices">lykmapipo/US-Gas-Prices</a>. Not affiliated with AAA.</p>
+          </div>
+        </section>
+
+      </div>
     </div>
-
-    <section class="answer" aria-live="polite">
-      <div class="verdict">
-        <h1>Fill up or wait?</h1>
-        <p class="lettering" id="lettering"></p>
-        <p class="asof" id="asof">Loading the latest saved answer.</p>
-      </div>
-      <div class="reason" id="reason" hidden>
-        <p class="chance"><strong id="chance"></strong> <span>chance the city average jumps 5 cents or more on <span id="next"></span></span></p>
-        <div id="strokes"></div>
-        <p id="why"></p>
-        <p id="price"></p>
-      </div>
-    </section>
-    <noscript><p>This page needs JavaScript to show the saved answer.</p></noscript>
-
-    <figure>
-      <figcaption>
-        <h2>Four months of prices</h2>
-        <p>The city average for regular, up to the saved date. <span class="key">Orange marks a jump of 5 cents or more in one day.</span> Breaks in the line are days with no data.</p>
-      </figcaption>
-      <div id="history"></div>
-    </figure>
-
-    <section class="notes">
-      <h2>Fine print</h2>
-      <p>A forecast, not a promise. In testing it did about as well as knowing the weekday, and it has not been shown to save money.</p>
-    </section>
+    <noscript><p class="soft">This app needs JavaScript.</p></noscript>
   </main>
-
-  <footer>
-    <p>Prices are AAA daily metro averages, collected by <a href="https://github.com/lykmapipo/US-Gas-Prices">lykmapipo/US-Gas-Prices</a>. This student project is not affiliated with AAA.</p>
-  </footer>
 </body>
 </html>

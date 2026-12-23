@@ -31,7 +31,7 @@ These rules apply to every chat and every agent working on this project.
   decisions we made. Then ask me to approve a commit, and wait for my yes.
 
 ## The data
-`data/columbus_gas.csv` has two columns: `date`, `regular_usd_per_gallon`.
+`data/midwest_gas.csv` has the other cities. `data/columbus_gas.csv` has two columns: `date`, `regular_usd_per_gallon`.
 - 629 daily averages for the Columbus metro area, 2023-12-27 to 2026-12-22.
 - Mostly continuous from September 2024, with gaps. The longest gap after that is
   23 days. Only compare rows that are exactly one day apart.
@@ -57,9 +57,10 @@ A first version of all eight milestones was built by Claude in one go, before we
 walked through it together. It is committed locally but not published. Next, take me
 through it one milestone at a time, explain the math, and ask me a check question.
 
-Main result: the model does not beat the weekday baseline (Brier 0.1255 vs 0.1248),
-and its savings (0.4 cents a gallon) can't be told apart from zero. Do not tune the
-model against the test period to improve this.
+Main result: the model trained on 43 Midwest cities beats the weekday baseline (Brier
+0.1033 vs 0.1248). Its savings, 0.8 cents a gallon, are promising but the range still
+includes zero. Do not tune the model against the test period to improve this.
+The first version, Columbus only, tied the baseline (0.1255). See `research/RESULTS.md`.
 
 Newest forecast: `python -m src.predict`. Full run order: `python -m src.fetch_data`, `src.model`, `src.backtest`, `src.charts`.
 
@@ -84,7 +85,8 @@ Newest forecast: `python -m src.predict`. Full run order: `python -m src.fetch_d
 
 ## Watch out for
 - **Leakage.** Every feature for a day must use only prices known by that day.
-- **Few events.** 76 jumps is a small sample, so stick to a handful of features.
+- **Few events.** 76 Columbus jumps is a small sample, so the model also learns from 42
+  other cities. Those cities jump together, so stick to a handful of features.
 - **Unusual year.** daily price changes in 2026 were about 1.5 times as spread out as in 2025. Check both periods.
 - **Date labels.** The AAA average may lag what stations show by up to a day.
 - **City average only.** We can't say which station is cheapest, and the README

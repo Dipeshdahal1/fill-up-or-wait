@@ -1,7 +1,6 @@
-"""Draw every picture in the project and write the small file the web page reads.
+"""Draw the README's charts.
 
-Run `python -m src.charts` from the project folder. The page gets drawings and a
-handful of headline numbers, never a table of daily prices: those are AAA's.
+Run `python -m src.charts` from the project folder, after src.model and src.backtest.
 """
 import json
 from pathlib import Path
@@ -23,7 +22,6 @@ ASSETS = ROOT / "assets"
 SUMMARY_FILE = ROOT / "results" / "summary.json"
 SOURCE = "Data: AAA daily metro average, collected by lykmapipo/US-Gas-Prices"
 CHART_DAYS = 175  # about six months: long enough for several cycles, still readable
-PAGE_DAYS = 120
 
 NAVY, WHITE, BLUE, ORANGE = "#0E1F45", "#FFFFFF", "#8FA6D6", "#FF7A3C"
 TEXT, GRID = "#CDD8F0", "#2A3D6B"
@@ -143,70 +141,6 @@ def jumps_by_weekday(prices):
     save(fig, "jumps-by-weekday.png")
 
 
-# --- The page: a drawing of recent prices, and five numbers ---
-
-def history_svg(prices, name, width, height, size):
-    """Draw recent prices as an SVG. Points are rounded to whole pixels, so this
-    is a picture of the shape and not a copy of the price table."""
-    shown = recent(prices, PAGE_DAYS)
-    first, last = shown.index[0], shown.index[-1]
-    low, high = np.floor(shown.min() * 2) / 2, np.ceil(shown.max() * 2) / 2
-    left, right, top, bottom = 0, width - 26, 14, height - 30
-    axis = size * 3.2  # room for the dollar labels
-
-    def x(day):
-        return round(left + axis + (right - left - axis) * (day - first).days / (last - first).days)
-
-    def y(price):
-        return round(bottom - (bottom - top) * (price - low) / (high - low))
-
-    def when(day):  # 0 to 1, used by style.css to draw the line from left to right
-        return f"{(day - first).days / (last - first).days:.3f}"
-
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-           f'font-size="{size}" fill="{TEXT}">']
-    for tick in np.arange(low, high + 0.01, 0.5):
-        out.append(f'<path d="M{axis:.0f} {y(tick)}H{width}" stroke="{GRID}"/>'
-                   f'<text x="0" y="{y(tick) + size * 0.35:.0f}">${tick:.2f}</text>')
-    for month in pd.date_range(first, last, freq="MS"):
-        if (last - month).days > 10:
-            out.append(f'<text x="{x(month)}" y="{height - 4}">{month:%b}</text>')
-
-    line = 'fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"'
-    for run in unbroken_runs(shown):
-        a, b = run.index[0], run.index[-1]
-        points = "L".join(f"{x(d)} {y(p)}" for d, p in run.items())
-        if a == b:
-            points += "h.1"
-        out.append(f'<path class="line" style="--at:{when(a)};--span:{float(when(b)) - float(when(a)):.3f}" '
-                   f'd="M{points}" {line} stroke="{BLUE}" stroke-width="3"/>')
-    for day in jump_days(shown).index:
-        before = day - pd.Timedelta(days=1)
-        out.append(f'<g class="jump" style="--at:{when(day)}">'
-                   f'<path d="M{x(before)} {y(shown[before])}L{x(day)} {y(shown[day])}" '
-                   f'stroke="{ORANGE}" stroke-width="5" stroke-linecap="round"/>'
-                   f'<circle cx="{x(day)}" cy="{y(shown[day])}" r="6" fill="{ORANGE}" '
-                   f'stroke="{NAVY}" stroke-width="2"/></g>')
-    out.append("</svg>")
-    (ASSETS / name).write_text("\n".join(out) + "\n", encoding="utf-8")
-    print(f"wrote assets/{name}")
-
-
-def demo_json(prices, summary):
-    latest = summary["latest"]
-    if latest["as_of"] != f"{prices.index[-1]:%Y-%m-%d}":
-        raise SystemExit("results/summary.json is older than the prices: run python -m src.model")
-    demo = {
-        "as_of": latest["as_of"],
-        "price": round(latest["price"], 2),
-        "jump_probability": round(latest["jump_probability"], 4),
-        "cutoff": round(summary["cutoff"], 4),
-        "advice": latest["advice"],
-    }
-    (ASSETS / "demo.json").write_text(json.dumps(demo, indent=2) + "\n", encoding="utf-8")
-    print("wrote assets/demo.json")
-
-
 # --- The two charts that need the model's results. Titles follow the numbers. ---
 
 def likely_range(share, n, z=1.96):
@@ -298,8 +232,8 @@ def main():
     price_cycle(prices)
     jumps_by_weekday(prices)
     if not SUMMARY_FILE.exists():
-        print("results/summary.json is missing, so calibration.png, savings.png and the page's "
-              "files were skipped. Run python -m src.model and python -m src.backtest first.")
+        print("results/summary.json is missing, so calibration.png and savings.png "
+              "were skipped. Run python -m src.model and python -m src.backtest first.")
         return
     summary = json.loads(SUMMARY_FILE.read_text())
     calibration(summary)
@@ -307,9 +241,6 @@ def main():
         savings(summary)
     else:
         print("skipped savings.png: run python -m src.backtest first")
-    demo_json(prices, summary)
-    history_svg(prices, "history.svg", 1040, 260, 15)
-    history_svg(prices, "history-small.svg", 335, 220, 13)
 
 
 if __name__ == "__main__":

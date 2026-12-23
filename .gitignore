@@ -15,6 +15,7 @@ Thumbs.db
 # More files that hold or show AAA prices
 research/data/*.csv
 design/
+assets/app.json
 assets/demo.gif
 assets/demo.json
 assets/history*.svg

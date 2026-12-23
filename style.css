@@ -1,94 +1,127 @@
-:root {
-  --navy: #0E1F45;
-  --white: #FFFFFF;
-  --blue: #8FA6D6;
-  --orange: #FF7A3C;
-  --text: #CDD8F0;
-  --line: #2A3D6B;
-  --draw: 1.8s; /* how long the price line takes to draw */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("assets/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
 }
+
+:root {
+  --ink: #0B0D10;
+  --panel: #14181E;
+  --line: #3A424E;
+  --white: #F2F4F7;
+  --soft: #B4BCC8;
+  --risk: #FF7A45;  /* a jump is likely; the color setting changes this */
+  --heat: #A02628;  /* the priciest days on the calendar */
+  --go: #3DDC84;    /* fill up */
+  --calm: #5FB3FF;  /* wait */
+}
+
+[data-theme="orange"] { --risk: #FF7A45; --heat: #A02628; }
+[data-theme="pink"] { --risk: #FF4F8B; --heat: #8E2558; }
+[data-theme="violet"] { --risk: #A78BFA; --heat: #5F48A8; }
+[data-theme="yellow"] { --risk: #FFD23F; --heat: #846712; }
 
 * { box-sizing: border-box; }
-
 body {
-  margin: 0 auto;
-  max-width: 1120px;
-  padding: 24px 40px 48px;
-  background: var(--navy);
-  color: var(--text);
-  font: 18px/1.5 "Trebuchet MS", "Fira Sans", "Avenir Next", system-ui, sans-serif;
+  margin: 0;
+  background: var(--ink);
+  color: var(--white);
+  font: 16px/1.4 "Space Grotesk", system-ui, sans-serif;
 }
+h1, h2, p { margin: 0; }
+h1 { font-size: 22px; font-weight: 600; line-height: 1.3; }
+h2 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+a { color: inherit; }
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 
-h1, h2, p, ul, figure { margin: 0; }
-h1, h2, strong { color: var(--white); }
-h1 { font-size: 28px; line-height: 1.2; }
-h2 { font-size: 22px; line-height: 1.3; }
-a { color: var(--white); text-underline-offset: 3px; }
-a:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+/* One phone-sized column, on any screen */
+.app { display: flex; flex-direction: column; max-width: 430px; height: 100vh; height: 100dvh; max-height: 932px; margin: 0 auto; }
+#tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: max(8px, env(safe-area-inset-top)) 18px 0; }
+#tabs button { height: 44px; display: flex; align-items: center; }
+#tabs span { width: 100%; height: 3px; background: var(--line); }
+#tabs [aria-selected="true"] span { background: var(--white); }
 
-header { display: flex; align-items: center; gap: 12px; }
-header img { margin-left: -6px; }
+.screens { flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; }
+.track { display: flex; width: 300%; height: 100%; }
+section { width: 33.3333%; height: 100%; overflow-y: auto; padding: 12px 18px 28px; display: flex; flex-direction: column; gap: 16px; }
+section > * { flex: none; }
+#today { justify-content: space-between; }
 
-/* The answer */
-.answer {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 56px;
-  align-items: end;
-  margin: 28px 0 44px;
+.center { text-align: center; }
+.soft { font-size: 15px; color: var(--soft); }
+.price { margin: 6px 0; min-height: 96px; font-size: 96px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+.risk { color: var(--risk); }
+.go { color: var(--go); }
+.calm { color: var(--calm); }
+
+.dial { position: relative; max-width: 354px; width: 100%; margin: 0 auto; text-align: center; }
+.dial svg { display: block; width: 100%; }
+.dial p { position: absolute; left: 0; right: 0; }
+.dial .chance { top: 40%; font-size: 64px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.dial .soft { top: 82%; }
+.call { font-size: 60px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.why { margin: 10px 8px 0; font-size: 17px; }
+
+.card { padding: 14px 18px; background: var(--panel); border: 1px solid currentColor; }
+.card .label { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.card .head { margin: 2px 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.card .body { font-size: 15px; color: #D0D5DD; }
+.card.plain { border-color: var(--line); }
+
+.week, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.week { margin-top: 8px; }
+.week button { height: 66px; padding: 5px 0 7px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: var(--panel); border-top: 4px solid currentColor; }
+.week .name { font-size: 13px; color: var(--soft); }
+.week .odds { font-size: 16px; font-weight: 700; color: var(--white); }
+.week [aria-pressed="true"] { background: var(--white); }
+.week [aria-pressed="true"] span { color: var(--ink); }
+
+.month-bar { display: flex; align-items: center; justify-content: space-between; }
+.month-bar button { width: 44px; height: 36px; font-size: 26px; line-height: 1; }
+.month-bar button:disabled { color: var(--line); cursor: default; }
+.month.names { margin-bottom: 4px; text-align: center; font-size: 12px; color: #98A2B3; }
+#cells button { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; background: #0F1216; color: #8A94A6; }
+#cells b { font-size: 13px; }
+#cells small { font-size: 11px; font-weight: 500; color: var(--white); }
+#cells .forecast { box-shadow: inset 0 0 0 1px var(--calm); }
+#cells .forecast.risk { box-shadow: inset 0 0 0 1px var(--risk); }
+#cells .past b, #cells .forecast b { color: var(--white); }
+#cells [aria-pressed="true"] { background: var(--white) !important; }
+#cells [aria-pressed="true"] :is(b, small) { color: var(--ink) !important; }
+.key { margin-top: 6px; font-size: 12px; color: #98A2B3; }
+.key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; background: currentColor; }
+.key .calm, .key span { margin-left: 10px; }
+
+.game { padding: 14px 18px 16px; background: var(--panel); }
+.game .top { display: flex; justify-content: space-between; align-items: baseline; }
+.game .score { font-size: 14px; font-weight: 600; color: var(--soft); }
+.game p { margin-top: 4px; font-size: 15px; color: #D0D5DD; }
+.game .result { color: var(--white); font-weight: 600; }
+.game .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.game .answers button { height: 48px; font-size: 17px; font-weight: 700; border: 1px solid var(--line); }
+.game .answers button:hover { border-color: var(--white); }
+.game .answers [aria-pressed="true"] { background: var(--white); color: var(--ink); }
+
+#how { gap: 24px; padding-top: 18px; }
+.step { border-top: 0; }
+.step::before { content: ""; display: block; width: 56px; height: 4px; background: currentColor; }
+.step h2 { margin-top: 14px; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--white); }
+.step p { margin-top: 8px; font-size: 17px; line-height: 1.45; color: #D0D5DD; }
+.colors { margin-top: auto; display: flex; align-items: center; gap: 4px; }
+.colors p { margin-right: auto; }
+.colors button { width: 44px; height: 44px; display: grid; place-items: center; }
+.colors button::before { content: ""; width: 24px; height: 24px; background: var(--risk); }
+.colors [aria-pressed="true"]::before { outline: 2px solid var(--white); outline-offset: 3px; }
+.fine { padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--soft); }
+.fine p + p { margin-top: 10px; }
+
+@media (max-height: 760px) {
+  .price { min-height: 72px; font-size: 72px; }
+  .call { font-size: 48px; }
+  .dial { max-width: 290px; }
+  .dial .chance { font-size: 52px; }
 }
-.lettering svg { display: block; width: 100%; height: auto; max-height: 210px; margin: 18px 0 16px; overflow: visible; }
-.reason p + p { margin-top: 10px; }
-.chance { display: flex; align-items: center; gap: 16px; color: var(--white); line-height: 1.35; }
-.chance strong { font-size: 60px; line-height: 1; }
-.strokes { display: block; width: 100%; height: auto; margin: 16px 0 14px; overflow: visible; }
-
-/* The price drawing. history.svg has the positions, this has the motion. */
-figure { border-top: 2px solid var(--line); padding-top: 24px; }
-figcaption p { margin-top: 4px; max-width: 72ch; }
-.key::before {
-  content: "";
-  display: inline-block;
-  width: 18px;
-  height: 5px;
-  margin-right: 7px;
-  border-radius: 3px;
-  background: var(--orange);
-  vertical-align: middle;
-}
-#history svg { display: block; width: 100%; height: auto; margin-top: 18px; overflow: visible; }
-
-.notes { margin-top: 48px; }
-.notes p { margin-top: 10px; max-width: 72ch; }
-
-.tip { margin-top: 28px; }
-.tip .big { color: var(--white); font-size: clamp(36px, 7vw, 68px); font-weight: bold; line-height: 1.1; }
-.tip span { color: var(--orange); }
-
-footer { margin-top: 48px; padding-top: 18px; border-top: 2px solid var(--line); font-size: 16px; }
-
-@media (max-width: 760px) {
-  body { padding: 16px 20px 36px; font-size: 17px; }
-  .answer { grid-template-columns: 1fr; gap: 28px; }
-  .answer { margin: 20px 0 36px; }
-  .lettering svg { max-height: 150px; }
-  .notes { margin-top: 36px; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .line {
-    stroke-dasharray: 1 2;
-    animation: draw calc(var(--draw) * var(--span)) linear calc(var(--draw) * var(--at)) backwards;
-  }
-  .jump {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: pop .35s cubic-bezier(.3, 1.6, .5, 1) calc(var(--draw) * var(--at)) backwards;
-  }
-  .pen {
-    stroke-dasharray: 1 2;
-    animation: draw .22s ease-out calc(var(--n) * .09s) backwards;
-  }
+  .track { transition: transform .3s ease; }
 }
-@keyframes draw { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
-@keyframes pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }

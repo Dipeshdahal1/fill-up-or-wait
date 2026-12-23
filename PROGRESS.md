@@ -8,18 +8,24 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
 - Rechecked on 2026-12-23: all 12 tests pass. The row, pair, rise, fall, jump and weekday
   counts in `CLAUDE.md` match `data/columbus_gas.csv`. The episode figures were not rechecked.
 - Added the saving, progress and commit rules to `CLAUDE.md`, and started this file.
-- Set up git on branch `main` and made the first commit (73722bf, 26 files). It is only on
-  Dipesh's computer, not on GitHub.
-- Design: C4 on the canvas "Fill up or wait: UI directions", with copies in `design/`.
-- Research beyond Ohio (`research/`): real prices for 135 metros, a study review, and a new model
-  trained on 43 cities. It beats the weekday rate: Brier 0.1033 vs 0.1248 (`research/RESULTS.md`).
+- Set up git on branch `main`, with four commits so far. The first push to a private GitHub
+  repository failed on sign-in, so check whether it has gone through since.
+- Design: explored on the canvas "Fill up or wait: UI directions", with pictures in `design/`.
+- Research beyond Ohio (`research/`): real prices for 135 metros and a study review.
+- The project now uses a model trained on 43 cities. It beats the weekday rate: Brier 0.1033 vs
+  0.1248 (`research/RESULTS.md`). The forecast log keeps the old model's guesses too. 13 tests pass.
+- 7-day forecast (`src/outlook.py`): jump chances beat the weekday rate on average at every step from 1
+  to 7 days, clearly at 1, 3, 5 and 6. Price ranges aim for 80% and hold 71% to 74%, after a fix for
+  ranges that were too narrow (scores in `results/outlook.json`).
+- The real app: Today, Calendar (7 days, months, Beat the model game) and How it works (color choice).
+  Checked by an automated run at four screen sizes. `run_demo.bat` opens it.
 
 ## Next
-1. Dipesh decides: switch the app to the 43-city model?
-2. Build and test the 7-day forecast. The mockup's numbers after today are placeholders.
-3. Build the C4 design as the real app.
-4. Fresh review, then walk through the milestones together, starting with Setup.
-5. Check AAA's terms before making the GitHub repository public.
+1. Dipesh play tests the app and lists what to change.
+2. Fresh review, then walk through the milestones together, starting with Setup.
+3. Make the advice save more: try Sunday fill-ups plus jump warnings, chosen on data before 2025-09-10.
+4. Update the forecast automatically each evening, once the app is online.
+5. Check AAA's terms before making the GitHub repository or the app public.
 
 ## Walkthrough
 - [ ] 1. Setup
@@ -32,18 +38,21 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
 - [ ] 8. README
 
 ## Decisions
+- Use the 43-city model (Dipesh, 2026-12-23).
 - All work is saved in this folder, and Dipesh approves every commit.
 - The demo is plain HTML, CSS and JavaScript, not Streamlit.
 - Demo design: dark and angular, with three tabs marked by thin lines at the top. Today shows only
   the price, dial, call and day card. Calendar holds the 7 days and the month. The third is How it works.
-- Colors: orange is the risk of a jump, green is the FILL UP action, blue is calm or WAIT.
+- Colors: orange (the default) is the risk of a jump, green is FILL UP, blue is calm or WAIT. People can
+  change orange to pink, violet or yellow at the bottom of the third tab.
+- The three lines at the top have no words under them.
+- Beat the model: a daily yes or no guess on the Calendar tab. Scores stay in the browser.
 - Keep people coming back with a satisfying, useful app, not fake urgency.
 - Describe results positively and accurately. Small savings are the point of the app.
 - An early warning of only hours still counts. Dipesh wants to use it if we can find one.
 - Dipesh wants the calendar of past prices public, which depends on AAA's terms.
 - Dipesh runs the git commands himself, because Claude's file tools can't write to `.git`.
-- The model is not tuned against the test period, even though it does not beat the
-  weekday baseline (Brier 0.1255 vs 0.1248).
+- The model is never tuned against the test period. New ideas are chosen on data before 2025-09-10.
 - Files that hold or show AAA prices stay out of git (`.gitignore` lists them) until the terms are checked.
 - GitHub commits get short titles that say what changed.
 
