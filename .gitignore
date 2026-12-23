@@ -1,0 +1,13 @@
+# Prices belong to AAA: keep them local until their terms are checked
+data/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# OS and secrets
+.DS_Store
+Thumbs.db
+.env

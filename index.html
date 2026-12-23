@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fill up or wait? Columbus gas prices</title>
+  <meta name="description" content="Should you fill up now or wait? An estimate for Columbus, Ohio, from the pattern in the city's average gas price.">
+  <meta name="theme-color" content="#0E1F45">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="assets/logo.svg" alt="" width="44" height="44">
+    <p>Regular gas in Columbus, Ohio</p>
+  </header>
+
+  <main>
+    <div class="tip">
+      <p class="big">Gas prices, <span>predicted</span>.</p>
+      <p>Our model calls the next day: fill up or wait.</p>
+    </div>
+
+    <section class="answer" aria-live="polite">
+      <div class="verdict">
+        <h1>Fill up or wait?</h1>
+        <p class="lettering" id="lettering"></p>
+        <p class="asof" id="asof">Loading the latest saved answer.</p>
+      </div>
+      <div class="reason" id="reason" hidden>
+        <p class="chance"><strong id="chance"></strong> <span>chance the city average jumps 5 cents or more on <span id="next"></span></span></p>
+        <div id="strokes"></div>
+        <p id="why"></p>
+        <p id="price"></p>
+      </div>
+    </section>
+    <noscript><p>This page needs JavaScript to show the saved answer.</p></noscript>
+
+    <figure>
+      <figcaption>
+        <h2>Four months of prices</h2>
+        <p>The city average for regular, up to the saved date. <span class="key">Orange marks a jump of 5 cents or more in one day.</span> Breaks in the line are days with no data.</p>
+      </figcaption>
+      <div id="history"></div>
+    </figure>
+
+    <section class="notes">
+      <h2>Fine print</h2>
+      <p>A forecast, not a promise. In testing it did about as well as knowing the weekday, and it has not been shown to save money.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Prices are AAA daily metro averages, collected by <a href="https://github.com/lykmapipo/US-Gas-Prices">lykmapipo/US-Gas-Prices</a>. This student project is not affiliated with AAA.</p>
+  </footer>
+</body>
+</html>
