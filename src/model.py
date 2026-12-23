@@ -1,6 +1,6 @@
 """Estimate P(average price jumps 5+ cents tomorrow) and test it honestly.
 
-Every test day is predicted by a model that has only seen earlier days.
+The model learns from 43 Midwest cities. Every test day is predicted by a model that has only seen earlier days.
 Run with `python3 -m src.model`. Writes results/predictions.csv and summary.json.
 """
 import json
@@ -15,7 +15,7 @@ from sklearn.metrics import (brier_score_loss, log_loss, precision_score,
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.data import FEATURES, build_features, load_prices
+from src.data import FEATURES, HOME, load_panel
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
@@ -35,9 +35,10 @@ def make_model():
     """Logistic regression with scikit-learn's default settings, not tuned."""
     columns = make_column_transformer(
         (StandardScaler(), ["days_since_jump", "drop_from_peak"]),
-        (OneHotEncoder(handle_unknown="ignore"), ["tomorrow_weekday"]),
+        ("passthrough", ["jumped_today"]),
+        (OneHotEncoder(handle_unknown="ignore"), ["tomorrow_weekday", "city"]),
     )
-    return make_pipeline(columns, LogisticRegression())
+    return make_pipeline(columns, LogisticRegression(max_iter=2000))
 
 
 def training_rows(features, day):
@@ -47,7 +48,23 @@ def training_rows(features, day):
     """
     known = features.index + ONE_DAY < day
     recent = features.index >= TRAIN_START
-    return features[known & recent].dropna(subset=["jump_tomorrow"])
+    return features[known & recent].dropna(subset=["jump_tomorrow", "days_since_jump"])
+
+
+def columbus_only(panel):
+    return panel[panel["city"] == HOME]
+
+
+def fit_model(panel, day):
+    """The model as it would have been on `day`, trained on earlier days only."""
+    train = training_rows(panel, day)
+    return make_model().fit(train[FEATURES], train["jump_tomorrow"])
+
+
+def jump_chance(panel, day):
+    """Chance that Columbus jumps the day after `day`, from what was known on `day`."""
+    today = columbus_only(panel).loc[[day]]
+    return fit_model(panel, day).predict_proba(today[FEATURES])[0, 1]
 
 
 def weekday_rate(train, weekday):
@@ -57,16 +74,19 @@ def weekday_rate(train, weekday):
     return (jumps.sum() + WEEKDAY_PRIOR_DAYS * base) / (len(jumps) + WEEKDAY_PRIOR_DAYS)
 
 
-def walk_forward(features, start=TEST_START):
-    """Predict each day from `start` on, refitting every day on the past only."""
+def walk_forward(panel, start=TEST_START):
+    """Predict each Columbus day from `start` on, refitting every day on the past only.
+
+    The two baselines use Columbus alone.
+    """
+    features = columbus_only(panel)
     rows = []
     for day in features.index[features.index >= start]:
         train = training_rows(features, day)
         today = features.loc[[day]]
-        model = make_model().fit(train[FEATURES], train["jump_tomorrow"])
         rows.append({
             "date": day,
-            "model": model.predict_proba(today[FEATURES])[0, 1],
+            "model": jump_chance(panel, day),
             "weekday": weekday_rate(train, today["tomorrow_weekday"].iloc[0]),
             "constant": train["jump_tomorrow"].mean(),
             "actual": today["jump_tomorrow"].iloc[0],
@@ -136,8 +156,9 @@ def summarise(predictions, cutoff):
 
 
 def main():
-    features = build_features(load_prices())
-    predictions = walk_forward(features)
+    panel = load_panel()
+    features = columbus_only(panel)
+    predictions = walk_forward(panel)
     cutoff = break_even_cutoff(training_rows(features, TEST_START))
     summary = summarise(predictions, cutoff)
 

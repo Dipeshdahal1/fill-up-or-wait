@@ -2,8 +2,9 @@
 import sys; sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parents[2]))
 import numpy as np, pandas as pd
 from sklearn.metrics import brier_score_loss, roc_auc_score, log_loss
-from src.data import FEATURES, load_prices, build_features, daily_changes
-from src.model import make_model, training_rows, weekday_rate, block_bootstrap
+from src.data import load_prices, build_features, daily_changes
+from research.pooled_test import OLD_FEATURES as FEATURES, make_old_model as make_model
+from src.model import training_rows, weekday_rate, block_bootstrap
 HOLDOUT=pd.Timestamp('2025-09-10'); DEV=pd.Timestamp('2025-01-15')
 def dev_prices():
     p=load_prices(); return p[p.index<HOLDOUT]

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from src.data import build_features
-from src.model import (TRAIN_START, block_bootstrap, break_even_cutoff,
+from src.model import (TRAIN_START, block_bootstrap, break_even_cutoff, jump_chance,
                        training_rows, walk_forward)
 
 
@@ -37,6 +37,16 @@ def test_predictions_ignore_later_prices():
     before = walk_forward(build_features(prices), start).loc[:day, columns]
     after = walk_forward(build_features(changed), start).loc[:day, columns]
     pd.testing.assert_frame_equal(before, after)
+
+
+def test_forecast_uses_other_cities_only_from_the_past():
+    home, other = fake_prices(), fake_prices()
+    day = home.index[80]
+    changed = other.copy()
+    changed[changed.index > day] += 1
+    chances = [jump_chance(pd.concat([build_features(home), build_features(p, "Dayton-OH")]), day)
+               for p in (other, changed)]
+    assert chances[0] == chances[1]
 
 
 def test_break_even_cutoff():

@@ -1,4 +1,7 @@
-"""Rebuild data/columbus_gas.csv from the public lykmapipo/US-Gas-Prices history.
+"""Rebuild the price files in data/ from the public lykmapipo/US-Gas-Prices history.
+
+columbus_gas.csv is the city we forecast. midwest_gas.csv has every metro in 11
+Midwest states, which the model also learns from.
 
 Run from the project folder: python -m src.fetch_data
 Needs git. The prices are AAA's, so check their terms before reusing them.
@@ -12,7 +15,8 @@ from pathlib import Path
 
 SOURCE = "https://github.com/lykmapipo/US-Gas-Prices.git"
 FOLDER = "data/metro-daily-averages"
-OUTPUT = Path(__file__).resolve().parents[1] / "data" / "columbus_gas.csv"
+DATA = Path(__file__).resolve().parents[1] / "data"
+MIDWEST = {"OH", "IN", "KY", "MI", "IL", "WI", "MO", "MN", "IA", "PA", "WV"}
 
 
 def git(repo, *args, **kwargs):
@@ -32,11 +36,21 @@ def latest_versions(repo):
     return blobs
 
 
-def columbus_price(text):
+def midwest_prices(text):
+    """Yield (state, metro, price) for each Midwest metro in one daily file."""
     for row in csv.DictReader(io.StringIO(text)):
-        if row.get("State-Abbreviation") == "OH" and row["Metro-Name"].strip() == "Columbus":
-            return row["Regular"].strip().lstrip("$")
-    return None
+        state, price = row.get("State-Abbreviation"), row["Regular"].strip().lstrip("$")
+        if state in MIDWEST and price and float(price) > 0:
+            yield state, row["Metro-Name"].strip(), float(price)
+
+
+def save(name, header, rows):
+    DATA.mkdir(exist_ok=True)
+    with (DATA / name).open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(header)
+        writer.writerows(rows)
+    print(f"Saved {len(rows)} rows to data/{name}")
 
 
 def main():
@@ -47,22 +61,18 @@ def main():
         request = "".join(f"{blob}\n" for blob in blobs.values()).encode()
         output = git(repo, "cat-file", "--batch", input=request)
 
-    prices, position = {}, 0
+    rows, position = [], 0
     for path in blobs:
         end = output.index(b"\n", position)
         size = int(output[position:end].split()[2])
         text = output[end + 1:end + 1 + size].decode("utf-8-sig")
         position = end + 2 + size
-        price = columbus_price(text)
-        if price:
-            prices[Path(path).stem] = float(price)
+        rows += [(Path(path).stem, *found) for found in midwest_prices(text)]
 
-    OUTPUT.parent.mkdir(exist_ok=True)
-    with OUTPUT.open("w", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["date", "regular_usd_per_gallon"])
-        writer.writerows(sorted(prices.items()))
-    print(f"Saved {len(prices)} days to {OUTPUT}")
+    rows.sort()
+    columbus = [(day, price) for day, state, metro, price in rows if (state, metro) == ("OH", "Columbus")]
+    save("columbus_gas.csv", ["date", "regular_usd_per_gallon"], columbus)
+    save("midwest_gas.csv", ["date", "state", "metro", "regular_usd_per_gallon"], rows)
 
 
 if __name__ == "__main__":

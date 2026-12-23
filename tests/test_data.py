@@ -22,7 +22,7 @@ def test_missing_day_has_no_target():
 def test_features_do_not_change_when_the_future_is_removed():
     dates = pd.date_range("2026-01-01", periods=8)
     full = make([3.0, 3.1, 3.08, 3.05, 3.02, 3.2, 3.18, 3.15], dates)
-    cols = ["days_since_jump", "drop_from_peak", "tomorrow_weekday"]
+    cols = ["days_since_jump", "drop_from_peak", "jumped_today", "tomorrow_weekday"]
     for n in range(2, 8):
         a = build_features(full)[cols].iloc[n - 1]
         b = build_features(full.iloc[:n])[cols].iloc[-1]

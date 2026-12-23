@@ -17,9 +17,9 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.data import build_features, load_prices
-from src.model import (ONE_DAY, RESULTS, TEST_START, block_bootstrap,
-                       break_even_cutoff, training_rows, walk_forward)
+from src.data import load_panel, load_prices
+from src.model import (ONE_DAY, RESULTS, TEST_START, block_bootstrap, break_even_cutoff,
+                       columbus_only, training_rows, walk_forward)
 
 TANK_DAYS = 7
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -121,10 +121,10 @@ def best_weekday(pump):
 
 def main():
     prices = load_prices()
-    features = build_features(prices)
-    train = training_rows(features, TEST_START)
+    panel = load_panel()
+    train = training_rows(columbus_only(panel), TEST_START)
     cutoff = break_even_cutoff(train)  # uses training days only
-    predictions = walk_forward(features)
+    predictions = walk_forward(panel)
     advice = {"Model advice": predictions["model"] >= cutoff,
               "Weekday-rate advice": predictions["weekday"] >= cutoff}
 
