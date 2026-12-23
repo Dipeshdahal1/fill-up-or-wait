@@ -1,5 +1,6 @@
-// Draws the app from assets/app.json, which `python -m src.predict` writes.
-// The page is only as fresh as that file.
+// Draws the app from assets/app.json, which `python -m src.predict` writes on your own
+// computer. The online demo has no such file, so it shows assets/sample.json instead:
+// simulated prices, up to yesterday.
 
 const $ = (id) => document.getElementById(id);
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -64,7 +65,7 @@ function sweepDial() {
 function showToday() {
   const next = data.week[0], fill = risky(next.chance), when = spoken(next.date);
   const price = data.prices[data.as_of], before = data.prices[addDays(data.as_of, -1)];
-  $("latest").textContent = `Regular gas · latest, ${shortDate(data.as_of)}`;
+  $("latest").textContent = data.demo ? `Demo with simulated prices · ${shortDate(data.as_of)}` : `Regular gas · latest, ${shortDate(data.as_of)}`;
   $("price").textContent = dollars(price);
   if (before) {
     const cents = (price - before) * 100;
@@ -196,13 +197,18 @@ function guess(event) {
 const tabs = [...$("tabs").children];
 const screens = [...$("track").children];
 let tab = 0;
+const wide = matchMedia("(min-width: 900px)"); // computers show all three screens on one page
+
+const setInert = () => screens.forEach((screen, i) => { screen.inert = !wide.matches && i !== tab; });
+wide.addEventListener("change", setInert);
+setInert();
 
 function openTab(next) {
   next = Math.max(0, Math.min(2, next));
-  if (next === tab) return;
+  if (next === tab || wide.matches) return;
   tab = next;
   tabs.forEach((button, i) => { button.setAttribute("aria-selected", i === tab); button.tabIndex = i === tab ? 0 : -1; });
-  screens.forEach((screen, i) => { screen.inert = i !== tab; });
+  setInert();
   $("track").style.transform = `translateX(${-tab * 100 / 3}%)`;
   if (tab === 0 && data) sweepDial();
 }
@@ -235,9 +241,18 @@ $("colors").addEventListener("click", (event) => {
 setTheme(recall("theme", "orange"));
 
 async function load() {
-  const response = await fetch("assets/app.json", { cache: "no-store" });
-  if (!response.ok) throw new Error(`assets/app.json: ${response.status}`);
-  return response.json();
+  const real = await fetch("assets/app.json", { cache: "no-store" });
+  if (real.ok) return real.json();
+  const sample = await fetch("assets/sample.json");
+  if (!sample.ok) throw new Error(`assets/sample.json: ${sample.status}`);
+  return playSample(await sample.json());
+}
+
+function playSample({ cutoff, days }) {
+  const past = days.filter(([day]) => day < toDay(new Date()));
+  const [as_of, , chance, low, high] = past.at(-1);
+  return { demo: true, as_of, cutoff, week: [{ date: addDays(as_of, 1), chance, low, high }],
+    prices: Object.fromEntries(past.map(([day, price]) => [day, price])) };
 }
 
 // An open app picks up the evening update, or a new day, by itself.
@@ -254,6 +269,8 @@ async function start() {
   week = Object.fromEntries(data.week.map((day) => [day.date, day]));
   selected = data.week[0].date;
   month = selected.slice(0, 7);
+  $("demo-note").hidden = !data.demo;
+  $("credit").hidden = data.demo;
   showToday();
   showMonth();
   showGame();

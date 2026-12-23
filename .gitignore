@@ -16,7 +16,6 @@ Thumbs.db
 research/data/*.csv
 design/
 assets/app.json
-assets/demo.gif
 assets/demo.json
 assets/history*.svg
 assets/price-cycle.png

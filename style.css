@@ -129,6 +129,48 @@ section > * { flex: none; }
   .dial { max-width: 290px; }
   .dial .chance { font-size: 52px; }
 }
+header { display: none; }
+
+/* On a computer the three screens become one page that scrolls */
+@media (min-width: 900px) {
+  .app { max-width: 1160px; height: auto; max-height: none; min-height: 100vh; padding: 0 40px 40px; overflow: visible; }
+  .drift { position: fixed; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 12px; padding: 24px 0; font-size: 20px; }
+  #tabs { display: none; }
+  .screens { overflow: visible; }
+  .track { display: block; width: auto; height: auto; transform: none !important; }
+  section { width: auto; height: auto; overflow: visible; padding: 56px 0; display: grid; column-gap: 72px; row-gap: 24px; }
+  section + section { border-top: 1px solid var(--line); }
+
+  #today { grid-template-columns: 1.05fr 1fr; padding-top: 24px; align-items: center; }
+  #today .center { grid-column: 1; text-align: left; }
+  #today .dial { grid-column: 2; grid-row: 1; max-width: 500px; }
+  #today .card { grid-column: 2; grid-row: 2; }
+  #today h1 { font-size: 32px; }
+  #today .soft { font-size: 18px; }
+  .price { min-height: 0; font-size: clamp(130px, 14vw, 176px); }
+  #change { font-size: 20px; }
+  .call { width: fit-content; font-size: clamp(80px, 8.4vw, 104px); transform-origin: left center; }
+  .why { max-width: 26em; margin: 14px 0 0; font-size: 21px; }
+  .dial .chance { font-size: clamp(58px, 7.2vw, 92px); }
+  #today .dial .soft { font-size: clamp(14px, 1.5vw, 18px); }
+
+  #calendar { grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto 1fr; }
+  #calendar .month-box { grid-column: 1; grid-row: 1 / -1; }
+  #calendar .day, #calendar .game { grid-column: 2; }
+  #cells button { height: 68px; font-size: 18px; }
+  .day { padding: 22px 24px; font-size: 22px; }
+  .game { padding: 24px; }
+
+  #how { column-gap: 72px; grid-template-columns: 1.1fr 1fr; align-items: start; padding-top: 72px; }
+  #how .ride { grid-column: 1; grid-row: 1 / span 3; }
+  #how .step { grid-column: 2; }
+  #how .colors { grid-column: 1; margin: 0; }
+  #how .fine { grid-column: 1 / -1; }
+
+  .drift i { width: 620px; height: 620px; }
+}
+
 /* Movement: slow and small, and all of it off for people who ask for less motion */
 @media (prefers-reduced-motion: no-preference) {
   .track { transition: transform .45s cubic-bezier(.3, 1.25, .5, 1); }

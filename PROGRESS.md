@@ -19,16 +19,17 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
   ranges that were too narrow (scores in `results/outlook.json`).
 - The real app: Today, Calendar (months, Beat the model game) and How it works (color choice).
   Checked by an automated run at four screen sizes. `run_demo.bat` opens it.
+- Wide layout: from 900 px, the three screens become one scrolling web page. Phones are unchanged.
 - Automatic updates: `auto_update_on.bat` adds a Windows task that runs at 8:17 PM and 10:47 PM and
   catches up if the PC was off. AAA's prices usually arrive around 7 PM. Not yet confirmed on Windows.
-- Permission email to AAA is written, not sent. It goes to PublicAffairs@national.aaa.com.
+- Online demo: `src/sample.py` writes simulated prices to `assets/sample.json`. The app shows them,
+  clearly labeled, wherever the real `assets/app.json` is missing, so the public site has no AAA prices.
 
 ## Next
 1. Dipesh play tests the app and lists what to change.
 2. Fresh review, then walk through the milestones together, starting with Setup.
 3. Make the advice save more: try Sunday fill-ups plus jump warnings, chosen on data before 2025-09-10.
-4. When the web version goes online, move the evening update to a cloud job so it runs with the PC off.
-5. Check AAA's terms before making the GitHub repository or the app public.
+4. Make the repository public and turn on GitHub Pages, for the resume.
 
 ## Walkthrough
 - [ ] 1. Setup
@@ -41,6 +42,8 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
 - [ ] 8. README
 
 ## Decisions
+- This is a GitHub and resume project, not a public product. The website is a demo with simulated
+  prices. Asking AAA for permission is on hold, and so are the app stores and a Chrome extension.
 - Use the 43-city model (Dipesh, 2026-12-23).
 - All work is saved in this folder, and Dipesh approves every commit.
 - The demo is plain HTML, CSS and JavaScript, not Streamlit.
@@ -57,12 +60,10 @@ Last updated: 2026-12-23. Update this after every finished step (rules in `CLAUD
 - Keep people coming back with a satisfying, useful app, not fake urgency.
 - Describe results positively and accurately. Small savings are the point of the app.
 - An early warning of only hours still counts. Dipesh wants to use it if we can find one.
-- Dipesh wants the calendar of past prices public, which depends on AAA's terms.
 - Dipesh runs the git commands himself, because Claude's file tools can't write to `.git`.
 - The model is never tuned against the test period. New ideas are chosen on data before 2025-09-10.
 - Files that hold or show AAA prices stay out of git (`.gitignore` lists them) until the terms are checked.
 - GitHub commits get short titles that say what changed.
 
 ## Open questions
-- Do AAA's terms allow publishing the prices? We could not open the terms for gasprices.aaa.com.
-  A regional AAA club's terms limit content to personal, non-commercial use (`research/SOURCES.md`).
+- Showing real prices to the public would need AAA's permission (`research/SOURCES.md`).

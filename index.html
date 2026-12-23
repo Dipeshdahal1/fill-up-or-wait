@@ -13,6 +13,7 @@
 <body>
   <main class="app">
     <div class="drift" aria-hidden="true"><i></i><i></i><i></i></div>
+    <header><img src="assets/logo.svg" alt="" width="36" height="36"><b>Fill up or wait?</b></header>
     <nav role="tablist" aria-label="Screens" id="tabs">
       <button role="tab" aria-label="Today" aria-controls="today" aria-selected="true"><span></span></button>
       <button role="tab" aria-label="Calendar" aria-controls="calendar" aria-selected="false" tabindex="-1"><span></span></button>
@@ -42,7 +43,7 @@
         </section>
 
         <section id="calendar" role="tabpanel" aria-label="Calendar" inert>
-          <div>
+          <div class="month-box">
             <div class="month-bar">
               <button id="earlier" aria-label="Earlier month">&lsaquo;</button>
               <h2 id="month" aria-live="polite"></h2>
@@ -82,7 +83,8 @@
           </div>
           <div class="fine">
             <p>A forecast, not a promise. It says fill up at a <span id="cutoff">11%</span> chance or more, because one jump costs more than a day of waiting saves.</p>
-            <p>AAA city average, collected by <a href="https://github.com/lykmapipo/US-Gas-Prices">lykmapipo/US-Gas-Prices</a>. Not affiliated with AAA.</p>
+            <p id="credit">AAA city average, collected by <a href="https://github.com/lykmapipo/US-Gas-Prices">lykmapipo/US-Gas-Prices</a>. Not affiliated with AAA.</p>
+            <p id="demo-note" hidden>These prices are simulated, not real, so please don't plan a fill-up around them. The model behind them learned from real prices, and the <a href="https://github.com/Dipeshdahal1/fill-up-or-wait">code and test results</a> are on GitHub.</p>
           </div>
         </section>
 

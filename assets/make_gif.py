@@ -1,7 +1,7 @@
-"""Record assets/demo.gif from the real app.
+"""Record assets/demo.gif from the online demo, with its simulated prices.
 
 Needs `pip install playwright pillow` and `playwright install chromium`. Run from
-the project folder after `python -m src.predict`:  python assets/make_gif.py
+the project folder after `python -m src.sample`:  python assets/make_gif.py
 """
 import functools
 import io
@@ -29,6 +29,7 @@ def main():
             frames.append(image.quantize(128, dither=Image.Dither.NONE))
             times.append(milliseconds)
 
+        page.route("**/assets/app.json", lambda route: route.fulfill(status=404))
         page.goto(f"http://127.0.0.1:{server.server_port}")
         page.wait_for_function("data && document.fonts.status === 'loaded'")
         page.wait_for_timeout(1200)
